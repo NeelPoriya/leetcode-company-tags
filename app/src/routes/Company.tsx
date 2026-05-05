@@ -51,9 +51,14 @@ const DEFAULTS = {
 };
 
 function parseSort(s: string | null): SortKey {
-  return ["id", "title", "difficulty", "acceptance", "frequency", "status"].includes(
-    s ?? "",
-  )
+  return [
+    "id",
+    "title",
+    "difficulty",
+    "acceptance",
+    "frequency",
+    "status",
+  ].includes(s ?? "")
     ? (s as SortKey)
     : DEFAULTS.sort;
 }
@@ -78,8 +83,7 @@ export default function Company() {
   const diffFilter = parseDiff(searchParams.get("diff"));
   const statusFilter = parseStatus(searchParams.get("status"));
   const sortKey = parseSort(searchParams.get("sort"));
-  const sortDir =
-    searchParams.get("dir") === "asc" ? "asc" : DEFAULTS.dir;
+  const sortDir = searchParams.get("dir") === "asc" ? "asc" : DEFAULTS.dir;
 
   function patchParams(updates: Record<string, string | null>) {
     setSearchParams(
@@ -101,7 +105,7 @@ export default function Company() {
   const variant: VariantKey | null =
     variantParam && variants.includes(variantParam)
       ? variantParam
-      : variants[0] ?? null;
+      : (variants[0] ?? null);
 
   const setVariant = (v: VariantKey) =>
     patchParams({ view: v === variants[0] ? null : v });
