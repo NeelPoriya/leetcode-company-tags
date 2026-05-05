@@ -1,5 +1,5 @@
 // Tracks solved problems by LeetCode problem ID. Shared across all companies.
-import { useEffect, useState, useSyncExternalStore } from "react";
+import { useSyncExternalStore } from "react";
 
 const KEY = "lc-solved-v1";
 
@@ -27,22 +27,32 @@ function persist() {
   } catch {}
 }
 
+// Always replace `solved` with a new Set on mutation so reference equality
+// changes — `useSyncExternalStore` uses Object.is to detect updates.
+function update(mutator: (s: Set<number>) => void) {
+  const next = new Set(solved);
+  mutator(next);
+  solved = next;
+  persist();
+  emit();
+}
+
 export function isSolved(id: number) {
   return solved.has(id);
 }
 
 export function toggleSolved(id: number) {
-  if (solved.has(id)) solved.delete(id);
-  else solved.add(id);
-  persist();
-  emit();
+  update((s) => {
+    if (s.has(id)) s.delete(id);
+    else s.add(id);
+  });
 }
 
 export function setSolved(id: number, value: boolean) {
-  if (value) solved.add(id);
-  else solved.delete(id);
-  persist();
-  emit();
+  update((s) => {
+    if (value) s.add(id);
+    else s.delete(id);
+  });
 }
 
 export function clearAllSolved() {
@@ -66,17 +76,16 @@ function subscribe(cb: () => void) {
   return () => listeners.delete(cb);
 }
 
+function getSnapshot() {
+  return solved;
+}
+
 export function useSolvedSet(): Set<number> {
-  return useSyncExternalStore(
-    subscribe,
-    () => solved,
-    () => solved,
-  );
+  return useSyncExternalStore(subscribe, getSnapshot, getSnapshot);
 }
 
 export function useSolvedCount(): number {
-  const s = useSolvedSet();
-  return s.size;
+  return useSolvedSet().size;
 }
 
 // Sync across browser tabs.

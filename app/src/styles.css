@@ -7,9 +7,15 @@ body,
 #root {
   height: 100%;
 }
+
 body {
-  font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+  background: #0f0f0f;
+  color: #d6d6d6;
+  font-family:
+    Inter, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial,
+    sans-serif;
   -webkit-font-smoothing: antialiased;
+  font-feature-settings: "ss01", "cv11";
 }
 
 /* Scrollbars */
@@ -18,28 +24,55 @@ body {
   height: 10px;
 }
 ::-webkit-scrollbar-track {
-  background: #1a1a1a;
+  background: transparent;
 }
 ::-webkit-scrollbar-thumb {
-  background: #3e3e3e;
+  background: #2f2f2f;
   border-radius: 6px;
+  border: 2px solid #0f0f0f;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: #5a5a5a;
+  background: #4a4a4a;
 }
 
 @layer components {
   .pill {
     @apply inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium;
   }
+  .chip {
+    @apply inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold tracking-wide;
+  }
   .btn {
-    @apply inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md text-sm
-           bg-lc-bg-3 hover:bg-[#3a3a3a] text-lc-text-strong border border-lc-border
+    @apply inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md text-[13px] font-medium
+           bg-lc-surface-2 hover:bg-lc-surface-3 text-lc-text-strong
+           border border-lc-border hover:border-lc-border-strong
            transition-colors;
   }
+  .btn-ghost {
+    @apply inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-md text-[13px]
+           text-lc-muted hover:text-lc-text-strong hover:bg-lc-surface-2 transition-colors;
+  }
   .input {
-    @apply bg-lc-bg-2 border border-lc-border rounded-md px-3 py-2 text-sm
-           text-lc-text-strong placeholder-lc-muted
-           focus:outline-none focus:ring-2 focus:ring-lc-yellow/40 focus:border-lc-yellow/60;
+    @apply bg-lc-surface border border-lc-border rounded-md px-3 py-2 text-sm
+           text-lc-text-strong placeholder:text-lc-faint
+           focus:outline-none focus:ring-2 focus:ring-lc-yellow/30 focus:border-lc-yellow/60;
+  }
+  .card {
+    @apply bg-lc-surface border border-lc-border rounded-xl;
+  }
+}
+
+/* Subtle entrance for content */
+.fade-in {
+  animation: fade-in 0.18s ease-out both;
+}
+@keyframes fade-in {
+  from {
+    opacity: 0;
+    transform: translateY(2px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
   }
 }

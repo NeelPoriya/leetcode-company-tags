@@ -35,7 +35,7 @@ export default function App() {
             obj.solved.filter((x: unknown) => typeof x === "number"),
           );
       } catch {
-        alert("Invalid file");
+        alert("Couldn't read that file — make sure it's a progress export.");
       }
     };
     input.click();
@@ -43,51 +43,74 @@ export default function App() {
 
   return (
     <div className="min-h-full flex flex-col">
-      <header className="sticky top-0 z-10 bg-lc-bg/95 backdrop-blur border-b border-lc-border">
-        <div className="max-w-7xl mx-auto px-4 h-14 flex items-center gap-6">
-          <Link
-            to="/"
-            className="flex items-center gap-2 text-lc-text-strong font-semibold"
-          >
-            <span className="text-lc-yellow text-xl">●</span>
-            <span>LeetCode Company Tags</span>
+      <header className="sticky top-0 z-20 bg-lc-bg/85 backdrop-blur border-b border-lc-border">
+        <div className="max-w-[1280px] mx-auto px-6 h-16 flex items-center gap-8">
+          <Link to="/" className="flex items-center gap-2.5 group">
+            <span className="grid place-items-center w-7 h-7 rounded-md bg-lc-yellow/15 text-lc-yellow font-bold text-sm">
+              lc
+            </span>
+            <span className="text-[15px] font-semibold text-lc-text-strong group-hover:text-lc-yellow transition-colors">
+              Company Tags
+            </span>
           </Link>
-          <nav className="flex items-center gap-4 text-sm">
+
+          <nav className="hidden sm:flex items-center gap-1 text-[13px]">
             <NavLink
               to="/"
               end
               className={({ isActive }) =>
-                isActive
-                  ? "text-lc-text-strong"
-                  : "text-lc-muted hover:text-lc-text-strong"
+                `px-2.5 py-1 rounded-md transition-colors ${
+                  isActive
+                    ? "text-lc-text-strong bg-lc-surface-2"
+                    : "text-lc-muted hover:text-lc-text-strong"
+                }`
               }
             >
               Companies
             </NavLink>
+            <a
+              href="https://leetcode.com/problemset/"
+              target="_blank"
+              rel="noreferrer"
+              className="px-2.5 py-1 rounded-md text-lc-muted hover:text-lc-text-strong"
+            >
+              Problemset ↗
+            </a>
           </nav>
+
           <div className="flex-1" />
-          <div className="flex items-center gap-2 text-sm">
-            <span className="pill bg-lc-green/15 text-lc-green">
-              ✓ {solvedCount} solved
+
+          <div className="flex items-center gap-2">
+            <span
+              className="hidden md:inline-flex items-center gap-1.5 pill bg-lc-green/10 text-lc-green border border-lc-green/20"
+              title="Total solved across all companies"
+            >
+              <Check className="w-3 h-3" />
+              {solvedCount}
             </span>
             <button
-              className="btn"
+              className="btn-ghost"
               onClick={handleExport}
               title="Export progress"
             >
               Export
             </button>
             <button
-              className="btn"
+              className="btn-ghost"
               onClick={handleImport}
               title="Import progress"
             >
               Import
             </button>
             <button
-              className="btn"
+              className="btn-ghost"
               onClick={() => {
-                if (confirm("Clear all solved progress?")) clearAllSolved();
+                if (
+                  confirm(
+                    "Reset all solved progress? This cannot be undone.",
+                  )
+                )
+                  clearAllSolved();
               }}
               title="Reset progress"
             >
@@ -97,14 +120,37 @@ export default function App() {
         </div>
       </header>
 
-      <main className="flex-1 max-w-7xl w-full mx-auto px-4 py-6">
+      <main className="flex-1 max-w-[1280px] w-full mx-auto px-6 py-8 fade-in">
         <Outlet />
       </main>
 
-      <footer className="border-t border-lc-border py-4 text-center text-xs text-lc-muted">
-        Data snapshot from snehasishroy/leetcode-companywise-interview-questions
+      <footer className="border-t border-lc-border py-5 text-center text-xs text-lc-faint">
+        Snapshot from{" "}
+        <a
+          className="hover:text-lc-muted underline underline-offset-2"
+          href="https://github.com/snehasishroy/leetcode-companywise-interview-questions"
+          target="_blank"
+          rel="noreferrer"
+        >
+          snehasishroy/leetcode-companywise-interview-questions
+        </a>{" "}
         · Progress is saved locally in your browser.
       </footer>
     </div>
+  );
+}
+
+function Check({ className = "" }: { className?: string }) {
+  return (
+    <svg
+      viewBox="0 0 12 12"
+      className={`fill-none stroke-current stroke-[2] ${className}`}
+    >
+      <path
+        d="M2 6.5 L5 9 L10 3"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
   );
 }
