@@ -160,10 +160,7 @@ function SkeletonGrid() {
   return (
     <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3">
       {Array.from({ length: 12 }).map((_, i) => (
-        <div
-          key={i}
-          className="card p-4 flex items-center gap-3 animate-pulse"
-        >
+        <div key={i} className="card p-4 flex items-center gap-3 animate-pulse">
           <div className="w-10 h-10 rounded-lg bg-lc-surface-2" />
           <div className="flex-1 space-y-2">
             <div className="h-3 bg-lc-surface-2 rounded w-2/3" />

@@ -342,9 +342,7 @@ export default function Company() {
                         aria-label={
                           isSolved ? "Mark as unsolved" : "Mark as solved"
                         }
-                        title={
-                          isSolved ? "Mark as unsolved" : "Mark as solved"
-                        }
+                        title={isSolved ? "Mark as unsolved" : "Mark as solved"}
                       >
                         {isSolved && (
                           <svg
@@ -366,9 +364,7 @@ export default function Company() {
                     <td className="px-3 py-3.5">
                       <a
                         className={`hover:text-lc-yellow transition-colors ${
-                          isSolved
-                            ? "text-lc-muted"
-                            : "text-lc-text-strong"
+                          isSolved ? "text-lc-muted" : "text-lc-text-strong"
                         }`}
                         href={`https://leetcode.com/problems/${r.urlSlug}`}
                         target="_blank"
@@ -405,10 +401,7 @@ export default function Company() {
               })}
               {rows.length === 0 && (
                 <tr>
-                  <td
-                    colSpan={6}
-                    className="text-center text-lc-muted py-16"
-                  >
+                  <td colSpan={6} className="text-center text-lc-muted py-16">
                     {data
                       ? "No problems match the current filters."
                       : "Loading problems…"}

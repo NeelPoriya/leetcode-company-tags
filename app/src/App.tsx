@@ -106,9 +106,7 @@ export default function App() {
               className="btn-ghost"
               onClick={() => {
                 if (
-                  confirm(
-                    "Reset all solved progress? This cannot be undone.",
-                  )
+                  confirm("Reset all solved progress? This cannot be undone.")
                 )
                   clearAllSolved();
               }}
