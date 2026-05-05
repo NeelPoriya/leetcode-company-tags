@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
 import { CompanyMeta, loadCompanies } from "../lib/data";
 
 const ACCENTS = [
@@ -21,8 +21,27 @@ function accentFor(slug: string) {
 
 export default function Home() {
   const [companies, setCompanies] = useState<CompanyMeta[] | null>(null);
-  const [q, setQ] = useState("");
-  const [sort, setSort] = useState<"name" | "count">("count");
+  const [searchParams, setSearchParams] = useSearchParams();
+  const q = searchParams.get("q") ?? "";
+  const sort: "name" | "count" =
+    searchParams.get("sort") === "name" ? "name" : "count";
+
+  function patch(updates: Record<string, string | null>) {
+    setSearchParams(
+      (prev) => {
+        const next = new URLSearchParams(prev);
+        for (const [k, v] of Object.entries(updates)) {
+          if (v == null || v === "") next.delete(k);
+          else next.set(k, v);
+        }
+        return next;
+      },
+      { replace: true },
+    );
+  }
+  const setQ = (v: string) => patch({ q: v || null });
+  const setSort = (v: "name" | "count") =>
+    patch({ sort: v === "count" ? null : v });
 
   useEffect(() => {
     loadCompanies().then(setCompanies);

@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { Link, useParams } from "react-router-dom";
+import { Link, useParams, useSearchParams } from "react-router-dom";
 import {
   CompanyDataFile,
   CompanyMeta,
@@ -39,22 +39,77 @@ function freqClass(f: number) {
   return "bg-lc-yellow";
 }
 
+type Diff = "All" | "Easy" | "Medium" | "Hard";
+type Status = "All" | "Todo" | "Solved";
+
+const DEFAULTS = {
+  q: "",
+  diff: "All" as Diff,
+  status: "All" as Status,
+  sort: "frequency" as SortKey,
+  dir: "desc" as "asc" | "desc",
+};
+
+function parseSort(s: string | null): SortKey {
+  return ["id", "title", "difficulty", "acceptance", "frequency", "status"].includes(
+    s ?? "",
+  )
+    ? (s as SortKey)
+    : DEFAULTS.sort;
+}
+function parseDiff(s: string | null): Diff {
+  return s === "Easy" || s === "Medium" || s === "Hard" ? s : "All";
+}
+function parseStatus(s: string | null): Status {
+  return s === "Todo" || s === "Solved" ? s : "All";
+}
+
 export default function Company() {
   const { slug = "" } = useParams();
+  const [searchParams, setSearchParams] = useSearchParams();
   const [meta, setMeta] = useState<CompanyMeta | null>(null);
   const [data, setData] = useState<CompanyDataFile | null>(null);
   const [problems, setProblems] = useState<ProblemsMap | null>(null);
-  const [variant, setVariant] = useState<VariantKey | null>(null);
-  const [q, setQ] = useState("");
-  const [diffFilter, setDiffFilter] = useState<
-    "All" | "Easy" | "Medium" | "Hard"
-  >("All");
-  const [statusFilter, setStatusFilter] = useState<"All" | "Todo" | "Solved">(
-    "All",
-  );
-  const [sortKey, setSortKey] = useState<SortKey>("frequency");
-  const [sortDir, setSortDir] = useState<"asc" | "desc">("desc");
   const solved = useSolvedSet();
+
+  // URL is the source of truth for filter/view state.
+  const variantParam = searchParams.get("view") as VariantKey | null;
+  const q = searchParams.get("q") ?? DEFAULTS.q;
+  const diffFilter = parseDiff(searchParams.get("diff"));
+  const statusFilter = parseStatus(searchParams.get("status"));
+  const sortKey = parseSort(searchParams.get("sort"));
+  const sortDir =
+    searchParams.get("dir") === "asc" ? "asc" : DEFAULTS.dir;
+
+  function patchParams(updates: Record<string, string | null>) {
+    setSearchParams(
+      (prev) => {
+        const next = new URLSearchParams(prev);
+        for (const [k, v] of Object.entries(updates)) {
+          if (v == null || v === "") next.delete(k);
+          else next.set(k, v);
+        }
+        return next;
+      },
+      { replace: true },
+    );
+  }
+
+  const variants: VariantKey[] = data
+    ? VARIANT_ORDER.filter((v) => data.variants[v])
+    : [];
+  const variant: VariantKey | null =
+    variantParam && variants.includes(variantParam)
+      ? variantParam
+      : variants[0] ?? null;
+
+  const setVariant = (v: VariantKey) =>
+    patchParams({ view: v === variants[0] ? null : v });
+  const setQ = (v: string) => patchParams({ q: v || null });
+  const setDiffFilter = (v: Diff) =>
+    patchParams({ diff: v === "All" ? null : v });
+  const setStatusFilter = (v: Status) =>
+    patchParams({ status: v === "All" ? null : v });
 
   useEffect(() => {
     loadProblems().then(setProblems);
@@ -65,15 +120,8 @@ export default function Company() {
       setMeta(all.find((c) => c.slug === slug) ?? null),
     );
     setData(null);
-    setVariant(null);
     loadCompanyData(slug).then(setData);
   }, [slug]);
-
-  useEffect(() => {
-    if (!data || variant) return;
-    const available = VARIANT_ORDER.filter((v) => data.variants[v]);
-    setVariant(available[0] ?? null);
-  }, [data, variant]);
 
   const rows = useMemo(() => {
     if (!data || !problems || !variant) return [];
@@ -146,19 +194,23 @@ export default function Company() {
   }, [rows, solved]);
 
   function clickSort(k: SortKey) {
-    if (sortKey === k) setSortDir((d) => (d === "asc" ? "desc" : "asc"));
-    else {
-      setSortKey(k);
-      setSortDir(k === "title" || k === "id" ? "asc" : "desc");
+    let nextSort = sortKey;
+    let nextDir: "asc" | "desc" = sortDir;
+    if (sortKey === k) {
+      nextDir = sortDir === "asc" ? "desc" : "asc";
+    } else {
+      nextSort = k;
+      nextDir = k === "title" || k === "id" ? "asc" : "desc";
     }
+    patchParams({
+      sort: nextSort === DEFAULTS.sort ? null : nextSort,
+      dir: nextDir === DEFAULTS.dir ? null : nextDir,
+    });
   }
 
   if (!meta && data === null)
     return <div className="text-lc-muted">Loading…</div>;
 
-  const variants: VariantKey[] = data
-    ? VARIANT_ORDER.filter((v) => data.variants[v])
-    : [];
   const pct = stats.total ? (stats.solved / stats.total) * 100 : 0;
 
   return (
